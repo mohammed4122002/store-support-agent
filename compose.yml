@@ -1,0 +1,12 @@
+services:
+  agent:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DEMO: ${DEMO:-1}
+      STAFF_KEY: ${STAFF_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    volumes: ["data:/srv/data"]
+volumes:
+  data:

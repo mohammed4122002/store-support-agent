@@ -1,0 +1,23 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - run: curl --fail --silent --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+      - run: |
+          curl --fail --silent -H 'Content-Type: application/json' -d '{"text":"كم رسوم التوصيل؟"}' http://localhost:8000/chat | grep question
+      - if: failure()
+        run: docker compose logs
